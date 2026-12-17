@@ -1,0 +1,68 @@
+import { OpeningLine } from '../types/chess';
+
+export const OPENINGS: OpeningLine[] = [
+  {
+    id: 'italian',
+    eco: 'C50',
+    name: 'Italian Game',
+    subtitle: 'Classical control of the center & f7',
+    idea: "Develop knights quickly toward e4/c3, aim the bishop at Black's vulnerable f7 square, and castle early.",
+    uciMoves: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'c2c3', 'g8f6', 'd2d3'],
+  },
+  {
+    id: 'ruy_lopez',
+    eco: 'C65',
+    name: 'Ruy Lopez (Spanish)',
+    subtitle: 'Long-term pressure on e5 & c6',
+    idea: "White pins or pressures the c6 knight to challenge Black's hold on the e5 center pawn and build a deep middlegame plan.",
+    uciMoves: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6', 'b5a4', 'g8f6', 'e1g1'],
+  },
+  {
+    id: 'queens_gambit',
+    eco: 'D06',
+    name: "Queen's Gambit",
+    subtitle: 'Challenge the d5 center immediately',
+    idea: "Offer the c4 flank pawn to deflect Black's d5 pawn and gain central dominance with e4 and Nc3.",
+    uciMoves: ['d2d4', 'd7d5', 'c2c4', 'e7e6', 'b1c3', 'g8f6', 'c1g5', 'f8e7'],
+  },
+  {
+    id: 'london',
+    eco: 'D02',
+    name: 'London System',
+    subtitle: 'Rock-solid triangle pawn structure',
+    idea: 'Build a dependable e3-d4-c3 pawn triangle with Bf4 outside the chain before completing kingside castling.',
+    uciMoves: ['d2d4', 'd7d5', 'c1f4', 'g8f6', 'e2e3', 'e7e6', 'g1f3', 'f8d6', 'f4g3'],
+  },
+  {
+    id: 'sicilian',
+    eco: 'B90',
+    name: 'Sicilian Najdorf',
+    subtitle: 'Asymmetrical counterattacking defense',
+    idea: "Black trades a flank c-pawn for White's central d-pawn, opening the c-file and fighting dynamically on the queenside.",
+    uciMoves: ['e2e4', 'c7c5', 'g1f3', 'd7d6', 'd2d4', 'c5d4', 'f3d4', 'g8f6', 'b1c3', 'a7a6'],
+  },
+  {
+    id: 'caro_kann',
+    eco: 'B12',
+    name: 'Caro-Kann Defense',
+    subtitle: 'Counter e4 with d5 support from c6',
+    idea: 'Prepare ...d5 without blocking the c8 light-squared bishop, yielding a resilient pawn structure for the endgame.',
+    uciMoves: ['e2e4', 'c7c6', 'd2d4', 'd7d5', 'b1c3', 'd5e4', 'c3e4', 'c8f5'],
+  },
+  {
+    id: 'french',
+    eco: 'C00',
+    name: 'French Defense',
+    subtitle: 'Sturdy chain & c5 counterthrust',
+    idea: "Challenge White's central d4 outpost with ...c5 and ...Nc6 while keeping the queenside solid.",
+    uciMoves: ['e2e4', 'e7e6', 'd2d4', 'd7d5', 'b1c3', 'g8f6', 'c1g5', 'f8e7'],
+  },
+  {
+    id: 'kings_indian',
+    eco: 'E60',
+    name: "King's Indian Defense",
+    subtitle: 'Hypermodern fianchetto & kingside storm',
+    idea: 'Let White occupy the center early, fianchetto on g7, castle safely, and launch a thunderous ...e5 or ...f5 break.',
+    uciMoves: ['d2d4', 'g8f6', 'c2c4', 'g7g6', 'b1c3', 'f8g7', 'e2e4', 'd7d6', 'g1f3', 'e8g8'],
+  },
+];
