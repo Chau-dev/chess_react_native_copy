@@ -2,6 +2,35 @@ import { ChessAudioBridge, ChessSfxName } from '../audio/nativeBridge';
 import { MoveQuality, Piece, PieceSet, PieceType, Side } from '../types/chess';
 import { SvgDrawableName } from '../assets/svgDrawables';
 
+export const PaletteDarkTokens = {
+  bgSurface: '#312E2B',
+  bgPrimary: '#312E2B',
+  bgOpaque: '#262421',
+  bgSecondary: 'rgba(0,0,0,0.20)',
+  bgTertiary: 'rgba(0,0,0,0.1412)',
+  bgSubtle: 'rgba(255,255,255,0.102)',
+  bgSubtleHovered: 'rgba(255,255,255,0.1412)',
+  bgSubtler: 'rgba(255,255,255,0.051)',
+  bgSubtlest: 'rgba(255,255,255,0.0196)',
+  bgInput: 'rgba(255,255,255,0.0784)',
+  elevationForeground: 'rgba(0,0,0,0.20)',
+
+  textBoldest: '#FFFFFF',
+  textBolder: 'rgba(255,255,255,0.851)',
+  textDefault: 'rgba(255,255,255,0.7216)',
+  textDefaultHovered: 'rgba(255,255,255,0.851)',
+  textSubtle: 'rgba(255,255,255,0.502)',
+  textPlaceholder: 'rgba(255,255,255,0.40)',
+  textDanger: '#FA412D',
+  textLink: '#009FD9',
+
+  iconBoldest: 'rgba(255,255,255,0.851)',
+  iconBolder: 'rgba(255,255,255,0.7216)',
+  iconDefault: 'rgba(255,255,255,0.502)',
+  iconDefaultHovered: 'rgba(255,255,255,0.7216)',
+  iconSubtle: '#009FD9',
+} as const;
+
 export const ChessColors = {
   BgPrimary: '#312E2B',
   BgOpaque: '#262421',
@@ -19,16 +48,16 @@ export const ChessColors = {
   AccentGold: '#F7C631',
   AccentGoldDark: '#B58A16',
   AccentRed: '#FA412D',
-  AccentRedDark: '#B32618',
+  AccentRedDark: '#AD1F24',
   AccentBlue: '#009FD9',
-  AccentBlueDark: '#006D97',
+  AccentBlueDark: '#0069AB',
   AccentOrange: '#FA742C',
   AccentTeal: '#26C2A3',
 
   TextPrimary: '#FFFFFF',
-  TextBolder: 'rgba(255,255,255,0.85)',
-  TextSecondary: 'rgba(255,255,255,0.72)',
-  TextMuted: 'rgba(255,255,255,0.50)',
+  TextBolder: 'rgba(255,255,255,0.851)',
+  TextSecondary: 'rgba(255,255,255,0.7216)',
+  TextMuted: 'rgba(255,255,255,0.502)',
 
   ArrowGreen: 'rgba(159,207,63,0.64)',
   ArrowBlue: 'rgba(72,193,249,0.64)',

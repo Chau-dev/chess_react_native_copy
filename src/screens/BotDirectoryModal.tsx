@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { BotPortraitImage } from '../components/BotPortraitImage';
+import { ChessButton } from '../components/ChessButton';
 import { BotCatalog } from '../data/BotAndPuzzleData';
 import { ChessColors, ChessFonts } from '../theme/ChessTheme';
 import { BotProfile } from '../types/chess';
@@ -67,9 +68,13 @@ export const BotDirectoryModal: React.FC<BotDirectoryModalProps> = ({
         <View style={styles.sheet}>
           <View style={styles.header}>
             <Text style={styles.title}>Select Bot ({filtered.length})</Text>
-            <Pressable onPress={onDismiss} style={styles.closeBtn}>
-              <Text style={styles.closeText}>Done</Text>
-            </Pressable>
+            <ChessButton
+              text="Done"
+              color="GHOST_LINK"
+              size="SMALL"
+              customHorizontalPadding={8}
+              onPress={onDismiss}
+            />
           </View>
 
           <TextInput
@@ -176,17 +181,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: ChessFonts.extrabold,
     fontSize: 18,
-  },
-  closeBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: ChessColors.BgElevated,
-  },
-  closeText: {
-    color: ChessColors.AccentGreen,
-    fontFamily: ChessFonts.bold,
-    fontSize: 13,
   },
   searchInput: {
     backgroundColor: ChessColors.BgCard,

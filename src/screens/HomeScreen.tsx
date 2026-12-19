@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SvgDrawableName } from '../assets/svgDrawables';
 import { BotPortraitImage } from '../components/BotPortraitImage';
-import { Chess3DButton } from '../components/ChessButton';
+import { ChessButton } from '../components/ChessButton';
 import { ChessBoard } from '../components/ChessBoard';
 import { ChessCard } from '../components/ChessComponents';
 import { AnimatedCoachAvatar } from '../components/CoachAvatar';
@@ -88,21 +88,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </View>
         </View>
         <View style={styles.coachActionRow}>
-          <Chess3DButton
+          <ChessButton
             text="Play Coach"
-            iconName="color_coach_david"
-            tone="PRIMARY"
-            height={44}
-            fontSize={14}
+            leadingIcon="color_coach_david"
+            tintLeadingIcon={false}
+            color="PRIMARY"
+            size="LARGE"
             onPress={onPlayCoach}
             style={{ flex: 1 }}
           />
-          <Chess3DButton
+          <ChessButton
             text={`Bots (${totalBots})`}
-            iconName="color_bots"
-            tone="SECONDARY"
-            height={44}
-            fontSize={13}
+            leadingIcon="color_bots"
+            tintLeadingIcon={false}
+            color="SECONDARY"
+            size="LARGE"
             onPress={onOpenBotDirectory}
             style={{ flex: 0.78 }}
           />
@@ -121,16 +121,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {selectedBot.tagline}
             </Text>
           </View>
-          <Pressable onPress={onOpenBotDirectory}>
-            <Text style={styles.linkText}>Change</Text>
-          </Pressable>
+          <ChessButton
+            text="Change"
+            color="GHOST_LINK"
+            size="SMALL"
+            customHorizontalPadding={6}
+            onPress={onOpenBotDirectory}
+          />
         </View>
-        <Chess3DButton
+        <ChessButton
           text={`Challenge ${selectedBot.name}`}
-          iconName="color_bots"
-          tone="PRIMARY"
-          height={44}
-          fontSize={14}
+          leadingIcon="color_bots"
+          tintLeadingIcon={false}
+          color="PRIMARY"
+          size="LARGE"
           onPress={() => onPlayBot(selectedBot)}
           style={{ marginTop: 10 }}
         />
@@ -156,11 +160,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <View style={styles.dailyInfoCol}>
             <Text style={styles.dailyTitle}>{dailyPuzzle.title}</Text>
             <Text style={styles.dailyTheme}>{dailyPuzzle.theme}</Text>
-            <Chess3DButton
+            <ChessButton
               text="Solve Today's Puzzle"
-              tone="GOLD"
-              height={40}
-              fontSize={13}
+              color="PREMIUM"
+              size="MEDIUM"
               onPress={onOpenDailyPuzzle}
             />
           </View>
@@ -251,11 +254,24 @@ const QuickActionTile: React.FC<{
   icon: SvgDrawableName;
   onPress: () => void;
 }> = ({ label, sub, icon, onPress }) => (
-  <Pressable onPress={onPress} style={styles.quickTile}>
-    <SvgDrawable name={icon} width={26} />
-    <Text style={styles.quickTitle}>{label}</Text>
-    <Text style={styles.quickSub}>{sub}</Text>
-  </Pressable>
+  <ChessButton
+    color="SECONDARY"
+    size="X_LARGE"
+    customHeight={76}
+    customHorizontalPadding={4}
+    accessibilityLabel={`${label} ${sub}`}
+    onPress={onPress}
+    style={styles.quickTile}>
+    <View style={styles.quickTileInner}>
+      <SvgDrawable name={icon} width={26} />
+      <Text style={styles.quickTitle} numberOfLines={1}>
+        {label}
+      </Text>
+      <Text style={styles.quickSub} numberOfLines={1}>
+        {sub}
+      </Text>
+    </View>
+  </ChessButton>
 );
 
 const StatColumn: React.FC<{ value: string; label: string; color?: string }> = ({
@@ -388,14 +404,11 @@ const styles = StyleSheet.create({
   },
   quickTile: {
     flex: 1,
-    backgroundColor: ChessColors.BgCard,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: ChessColors.Border,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+  },
+  quickTileInner: {
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    gap: 3,
   },
   quickTitle: {
     color: '#FFFFFF',

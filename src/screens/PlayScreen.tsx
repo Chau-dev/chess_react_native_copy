@@ -11,7 +11,8 @@ import {
 import { SvgDrawableName } from '../assets/svgDrawables';
 import { ChessAudioBridge, ChessSfxName } from '../audio/nativeBridge';
 import { BotPortraitImage } from '../components/BotPortraitImage';
-import { Chess3DButton } from '../components/ChessButton';
+import { BottomActionsBar, BottomButton } from '../components/BottomActionsBar';
+import { Chess3DButton, ChessButton } from '../components/ChessButton';
 import { ChessBoard } from '../components/ChessBoard';
 import {
   BotSpeechBubble,
@@ -20,7 +21,7 @@ import {
   OptionSwitchRow,
 } from '../components/ChessComponents';
 import { EvalBar } from '../components/EvalBar';
-import { ClickAndHoldButton, HorizontalMovesRow } from '../components/HorizontalMovesRow';
+import { HorizontalMovesRow } from '../components/HorizontalMovesRow';
 import { LottieEffectOverlay } from '../components/LottieOverlay';
 import { SvgDrawable } from '../components/SvgDrawable';
 import { CeeRuntime } from '../cee/CeeRuntime';
@@ -746,8 +747,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
         <Chess3DButton
           text="Start Game"
           tone="PRIMARY"
-          height={54}
-          fontSize={18}
+          size="X_LARGE"
           onPress={() => startNewGame(playMode, selectedTc, selectedVariant, selectedBot)}
         />
 
@@ -874,20 +874,44 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
         />
       </View>
 
-      {/* Bottom Play Controls */}
-      <View style={styles.playControls}>
-        <PlayActionBtn
+      {/* Bottom Play Controls (com.chess BottomActionsBar 56dp) */}
+      <BottomActionsBar style={styles.playControls}>
+        <BottomButton
           label="Options"
-          icon="glyph_board_cogwheel"
+          icon="glyph_mark_menu"
           enabled
           onPress={() => {
             onPlaySfx('CLICK');
             setShowOptionsDialog(true);
           }}
         />
-        <PlayActionBtn
+        {isGameOverStatus(board.status) ? (
+          <BottomButton
+            label="New Game"
+            icon="glyph_circle_fill_plus"
+            enabled
+            onPress={() => {
+              onPlaySfx('CLICK');
+              clearScheduled();
+              onStopSpeech();
+              setInSetup(true);
+            }}
+          />
+        ) : (
+          <BottomButton
+            label="Resign"
+            icon="glyph_move_circle_resign"
+            enabled
+            onPress={() => {
+              onPlaySfx('CLICK');
+              setShowResignConfirm(true);
+            }}
+          />
+        )}
+        <BottomButton
           label="Hint"
           icon="glyph_device_bulb_glow"
+          selected={hintMove != null}
           enabled={isLivePosition && !isGameOverStatus(board.status) && !botThinking}
           onPress={() => {
             onPlaySfx('CLICK');
@@ -895,28 +919,21 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
             if (res.bestMove) setHintMove(res.bestMove);
           }}
         />
-        <PlayActionBtn
-          label="Resign"
-          icon="glyph_move_circle_resign"
-          enabled={!isGameOverStatus(board.status)}
-          onPress={() => {
-            onPlaySfx('CLICK');
-            setShowResignConfirm(true);
-          }}
-        />
-        <ClickAndHoldButton
-          iconName="glyph_arrow_chevron_left"
+        <BottomButton
+          label="Back"
+          icon="glyph_arrow_chevron_left"
           enabled={viewPly > 0}
-          onStep={() => navigatePlayPly(viewPly - 1)}
+          onPress={() => navigatePlayPly(viewPly - 1)}
           onHoldChanged={setIsHoldFastMoving}
         />
-        <ClickAndHoldButton
-          iconName="glyph_arrow_chevron_right"
+        <BottomButton
+          label="Forward"
+          icon="glyph_arrow_chevron_right"
           enabled={viewPly < history.length}
-          onStep={() => navigatePlayPly(viewPly + 1)}
+          onPress={() => navigatePlayPly(viewPly + 1)}
           onHoldChanged={setIsHoldFastMoving}
         />
-      </View>
+      </BottomActionsBar>
 
       <LottieEffectOverlay assetName="confetti.json" playKey={celebrationKey} />
 
@@ -930,27 +947,25 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
           <View style={styles.modalSheet}>
             <Text style={styles.modalTitle}>Game Options</Text>
             <View style={styles.modalTwoBtn}>
-              <Chess3DButton
+              <ChessButton
                 text="Flip Board"
-                iconName="glyph_board_rotate"
-                tintIcon
-                tone="SECONDARY"
-                height={42}
-                fontSize={13}
+                leadingIcon="glyph_board_rotate"
+                tintLeadingIcon
+                color="SECONDARY"
+                size="MEDIUM"
                 onPress={() => {
                   onPlaySfx('CLICK');
                   setFlipped((f) => !f);
                 }}
                 style={{ flex: 1 }}
               />
-              <Chess3DButton
+              <ChessButton
                 text="Take Back"
-                iconName="glyph_arrow_spin_undo"
-                tintIcon
-                tone="SECONDARY"
+                leadingIcon="glyph_arrow_spin_undo"
+                tintLeadingIcon
+                color="SECONDARY"
+                size="MEDIUM"
                 enabled={history.length > 0 && !isGameOverStatus(board.status) && !botThinking}
-                height={42}
-                fontSize={13}
                 onPress={() => {
                   setShowOptionsDialog(false);
                   handleUndo();
@@ -976,12 +991,12 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
 
             <View style={styles.modalTwoBtn}>
               {!isGameOverStatus(board.status) && (
-                <Chess3DButton
+                <ChessButton
                   text="Offer Draw"
-                  iconName="color_hand_shake"
-                  tone="SECONDARY"
-                  height={42}
-                  fontSize={13}
+                  leadingIcon="color_hand_shake"
+                  tintLeadingIcon={false}
+                  color="SECONDARY"
+                  size="MEDIUM"
                   onPress={() => {
                     setShowOptionsDialog(false);
                     if (playMode === 'PASS_AND_PLAY' || Math.abs(evalWhiteCp) <= 80) {
@@ -1001,13 +1016,12 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
                   style={{ flex: 1 }}
                 />
               )}
-              <Chess3DButton
+              <ChessButton
                 text="New Game"
-                iconName="glyph_circle_fill_plus"
-                tintIcon
-                tone="PRIMARY"
-                height={42}
-                fontSize={13}
+                leadingIcon="glyph_circle_fill_plus"
+                tintLeadingIcon
+                color="PRIMARY"
+                size="MEDIUM"
                 onPress={() => {
                   setShowOptionsDialog(false);
                   clearScheduled();
@@ -1017,11 +1031,10 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
                 style={{ flex: 1 }}
               />
             </View>
-            <Chess3DButton
+            <ChessButton
               text="Resume"
-              tone="SECONDARY"
-              height={38}
-              fontSize={13}
+              color="SECONDARY"
+              size="MEDIUM"
               onPress={() => setShowOptionsDialog(false)}
             />
           </View>
@@ -1041,19 +1054,17 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({
               End the current game and award the win to your opponent?
             </Text>
             <View style={styles.modalTwoBtn}>
-              <Chess3DButton
+              <ChessButton
                 text="Cancel"
-                tone="SECONDARY"
-                height={40}
-                fontSize={13}
+                color="SECONDARY"
+                size="MEDIUM"
                 onPress={() => setShowResignConfirm(false)}
                 style={{ flex: 1 }}
               />
-              <Chess3DButton
+              <ChessButton
                 text="Resign"
-                tone="DANGER"
-                height={40}
-                fontSize={13}
+                color="DANGER"
+                size="MEDIUM"
                 onPress={() => {
                   setShowResignConfirm(false);
                   const st: GameStatus =
@@ -1165,21 +1176,6 @@ const PlayerBar: React.FC<{
   prev.capturedPieces.every((p, i) => p === next.capturedPieces[i]),
 );
 
-const PlayActionBtn: React.FC<{
-  label: string;
-  icon: SvgDrawableName;
-  enabled: boolean;
-  onPress: () => void;
-}> = React.memo(({ label, icon, enabled, onPress }) => (
-  <Pressable
-    disabled={!enabled}
-    onPress={onPress}
-    style={[styles.playActBtn, { opacity: enabled ? 1 : 0.35 }]}>
-    <SvgDrawable name={icon} width={18} tintColor="#FFFFFF" />
-    <Text style={styles.playActLbl}>{label}</Text>
-  </Pressable>
-));
-
 const GameOverReviewModal: React.FC<{
   status: GameStatus;
   playMode: PlayMode;
@@ -1274,31 +1270,33 @@ const GameOverReviewModal: React.FC<{
           </View>
 
           <View style={styles.modalTwoBtn}>
-            <Chess3DButton
+            <ChessButton
               text="Game Review"
-              iconName="color_magnifier_analysis"
-              tone="BLUE"
-              height={42}
-              fontSize={13}
+              leadingIcon="color_magnifier_analysis"
+              tintLeadingIcon={false}
+              color="PREMIUM"
+              size="LARGE"
+              customHorizontalPadding={8}
+              customFontSize={15}
               onPress={onGameReview}
               style={{ flex: 1 }}
             />
-            <Chess3DButton
+            <ChessButton
               text="Rematch"
-              iconName="glyph_rectangle_fill_retry"
-              tintIcon
-              tone="PRIMARY"
-              height={42}
-              fontSize={13}
+              leadingIcon="glyph_rectangle_fill_retry"
+              tintLeadingIcon
+              color="PRIMARY"
+              size="LARGE"
+              customHorizontalPadding={8}
+              customFontSize={15}
               onPress={onRematch}
               style={{ flex: 1 }}
             />
           </View>
-          <Chess3DButton
+          <ChessButton
             text="Inspect Board"
-            tone="SECONDARY"
-            height={38}
-            fontSize={13}
+            color="SECONDARY"
+            size="MEDIUM"
             onPress={onDismiss}
           />
         </View>
@@ -1537,25 +1535,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   playControls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 8,
-  },
-  playActBtn: {
-    flex: 1,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: ChessColors.BgElevated,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  playActLbl: {
-    color: '#FFFFFF',
-    fontFamily: ChessFonts.bold,
-    fontSize: 11,
+    backgroundColor: ChessColors.BgOpaque,
+    paddingHorizontal: 4,
   },
   modalBackdrop: {
     flex: 1,

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ChessAudioBridge, ChessSfxName } from '../audio/nativeBridge';
-import { Chess3DButton } from '../components/ChessButton';
+import { BottomActionsBar, BottomButton } from '../components/BottomActionsBar';
+import { ChessButton } from '../components/ChessButton';
 import { ChessBoard } from '../components/ChessBoard';
 import { ChessCard } from '../components/ChessComponents';
 import { SvgDrawable } from '../components/SvgDrawable';
@@ -160,42 +161,38 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
               />
             </View>
 
-            <View style={styles.stepRow}>
-              <Chess3DButton
-                text="Prev"
-                tone="SECONDARY"
-                height={38}
-                fontSize={13}
+            <BottomActionsBar style={styles.stepRow}>
+              <BottomButton
+                label="Prev"
+                icon="glyph_arrow_chevron_left"
                 enabled={openingPly > 0}
+                onHoldChanged={() => {}}
                 onPress={() => {
                   onPlaySfx('MOVE_SELF');
                   setOpeningPly((p) => Math.max(0, p - 1));
                 }}
-                style={{ flex: 0.7 }}
               />
               <Text style={styles.plyCounter}>
                 Ply {openingPly} / {openingRecords.length}
               </Text>
-              <Chess3DButton
-                text="Next"
-                tone="SECONDARY"
-                height={38}
-                fontSize={13}
+              <BottomButton
+                label="Next"
+                icon="glyph_arrow_chevron_right"
                 enabled={openingPly < openingRecords.length}
+                onHoldChanged={() => {}}
                 onPress={() => {
                   onPlaySfx('MOVE_SELF');
                   setOpeningPly((p) => Math.min(openingRecords.length, p + 1));
                 }}
-                style={{ flex: 0.7 }}
               />
-            </View>
+            </BottomActionsBar>
 
-            <Chess3DButton
+            <ChessButton
               text="Study Full Line in Review"
-              iconName="color_magnifier_analysis"
-              tone="PRIMARY"
-              height={42}
-              fontSize={13}
+              leadingIcon="color_magnifier_analysis"
+              tintLeadingIcon={false}
+              color="PRIMARY"
+              size="LARGE"
               onPress={() => {
                 onPlaySfx('CLICK');
                 onLoadLineIntoReview(STANDARD_FEN, 'STANDARD', openingRecords);
@@ -314,8 +311,9 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   stepRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    backgroundColor: ChessColors.BgOpaque,
+    borderRadius: 10,
+    paddingHorizontal: 4,
     gap: 8,
   },
   plyCounter: {

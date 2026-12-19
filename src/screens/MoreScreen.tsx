@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Chess3DButton } from '../components/ChessButton';
+import { ChessButton } from '../components/ChessButton';
 import { ChessCard, OptionSwitchRow } from '../components/ChessComponents';
 import { SvgDrawable } from '../components/SvgDrawable';
 import { ChessColors, ChessFonts } from '../theme/ChessTheme';
@@ -185,12 +185,12 @@ export const MoreScreen: React.FC<MoreScreenProps> = ({
         />
       </ChessCard>
 
-      <Chess3DButton
+      <ChessButton
         text="Chess Rules & Variant Guide"
-        iconName="color_chess_rules"
-        tone="SECONDARY"
-        height={44}
-        fontSize={14}
+        leadingIcon="color_chess_rules"
+        tintLeadingIcon={false}
+        color="SECONDARY"
+        size="LARGE"
         onPress={() => setShowRulesModal(true)}
       />
 
@@ -206,11 +206,10 @@ export const MoreScreen: React.FC<MoreScreenProps> = ({
             <Text style={styles.ruleItem}>• Chess960: Back rank pieces randomized symmetrically. Drag King onto friendly Rook to castle.</Text>
             <Text style={styles.ruleItem}>• King of the Hill: Move your King to d4, d5, e4, or e5 for immediate victory.</Text>
             <Text style={styles.ruleItem}>• Three-Check: Deliver 3 checks against the opponent's King to win.</Text>
-            <Chess3DButton
+            <ChessButton
               text="Got It"
-              tone="PRIMARY"
-              height={40}
-              fontSize={14}
+              color="PRIMARY"
+              size="MEDIUM"
               onPress={() => setShowRulesModal(false)}
               style={{ marginTop: 8 }}
             />

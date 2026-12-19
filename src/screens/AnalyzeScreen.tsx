@@ -9,13 +9,13 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { ChessAudioBridge, ChessSfxName } from '../audio/nativeBridge';
-import { Chess3DButton, ChessButton } from '../components/ChessButton';
+import { BottomActionsBar, BottomButton } from '../components/BottomActionsBar';
+import { ChessButton } from '../components/ChessButton';
 import { BoardArrow, ChessBoard } from '../components/ChessBoard';
 import { CapturedMaterialStrip } from '../components/ChessComponents';
 import { EvalBar } from '../components/EvalBar';
-import { ClickAndHoldButton, HorizontalMovesRow } from '../components/HorizontalMovesRow';
+import { HorizontalMovesRow } from '../components/HorizontalMovesRow';
 import { SvgDrawable } from '../components/SvgDrawable';
-import { SvgDrawableName } from '../assets/svgDrawables';
 import { classifyMove, evaluateStatic, searchBestMove } from '../engine/ChessAi';
 import {
   boardFromFen,
@@ -274,30 +274,35 @@ export const AnalyzeScreen: React.FC<AnalyzeScreenProps> = ({
       />
 
       {/* Action Bar */}
-      <View style={styles.actionRow}>
-        <AnalyzeActionButton
+      <BottomActionsBar style={styles.actionRow}>
+        <BottomButton
+          label="Start"
           icon="glyph_arrow_chevron_double_left"
           enabled={plyIdx > 0}
           onPress={() => navigateAnalyzePly(0)}
         />
-        <ClickAndHoldButton
-          iconName="glyph_arrow_chevron_left"
+        <BottomButton
+          label="Back"
+          icon="glyph_arrow_chevron_left"
           enabled={plyIdx > 0}
-          onStep={() => navigateAnalyzePly(plyIdx - 1)}
+          onPress={() => navigateAnalyzePly(plyIdx - 1)}
           onHoldChanged={setIsHoldFastMoving}
         />
-        <ClickAndHoldButton
-          iconName="glyph_arrow_chevron_right"
+        <BottomButton
+          label="Forward"
+          icon="glyph_arrow_chevron_right"
           enabled={plyIdx < moves.length}
-          onStep={() => navigateAnalyzePly(plyIdx + 1)}
+          onPress={() => navigateAnalyzePly(plyIdx + 1)}
           onHoldChanged={setIsHoldFastMoving}
         />
-        <AnalyzeActionButton
+        <BottomButton
+          label="End"
           icon="glyph_arrow_chevron_double_right"
           enabled={plyIdx < moves.length}
           onPress={() => navigateAnalyzePly(moves.length)}
         />
-        <AnalyzeActionButton
+        <BottomButton
+          label="Flip"
           icon="glyph_board_rotate"
           enabled
           onPress={() => {
@@ -305,7 +310,8 @@ export const AnalyzeScreen: React.FC<AnalyzeScreenProps> = ({
             setFlipped((f) => !f);
           }}
         />
-        <AnalyzeActionButton
+        <BottomButton
+          label="FEN"
           icon="glyph_rectangle_fill_retry"
           enabled
           onPress={() => {
@@ -314,7 +320,7 @@ export const AnalyzeScreen: React.FC<AnalyzeScreenProps> = ({
             setShowFenDialog(true);
           }}
         />
-      </View>
+      </BottomActionsBar>
 
       <Modal
         visible={showFenDialog}
@@ -331,11 +337,10 @@ export const AnalyzeScreen: React.FC<AnalyzeScreenProps> = ({
               multiline
             />
             <View style={styles.modalActions}>
-              <Chess3DButton
+              <ChessButton
                 text="Load FEN"
-                tone="PRIMARY"
-                height={40}
-                fontSize={13}
+                color="PRIMARY"
+                size="MEDIUM"
                 onPress={() => {
                   const t = fenInput.trim();
                   if (t) {
@@ -347,11 +352,10 @@ export const AnalyzeScreen: React.FC<AnalyzeScreenProps> = ({
                 }}
                 style={{ flex: 1 }}
               />
-              <Chess3DButton
+              <ChessButton
                 text="Reset Start"
-                tone="SECONDARY"
-                height={40}
-                fontSize={13}
+                color="SECONDARY"
+                size="MEDIUM"
                 onPress={() => {
                   setStartFen(STANDARD_FEN);
                   setVariant('STANDARD');
@@ -375,18 +379,7 @@ export const AnalyzeScreen: React.FC<AnalyzeScreenProps> = ({
   );
 };
 
-const AnalyzeActionButton: React.FC<{
-  icon: SvgDrawableName;
-  enabled: boolean;
-  onPress: () => void;
-}> = ({ icon, enabled, onPress }) => (
-  <Pressable
-    disabled={!enabled}
-    onPress={onPress}
-    style={[styles.barBtn, { opacity: enabled ? 1 : 0.35 }]}>
-    <SvgDrawable name={icon} width={20} tintColor="#FFFFFF" />
-  </Pressable>
-);
+
 
 const styles = StyleSheet.create({
   root: {
@@ -433,18 +426,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   actionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 6,
-  },
-  barBtn: {
-    flex: 1,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: ChessColors.BgElevated,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: ChessColors.BgOpaque,
+    borderRadius: 10,
+    paddingHorizontal: 4,
   },
   modalBackdrop: {
     flex: 1,

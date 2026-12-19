@@ -1,15 +1,34 @@
 import React from 'react';
-import { ScrollView } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import { JuicyMath } from '../src/chessboard/JuicyMath';
 import {
+  BOTTOM_ACTIONS_BAR_HEIGHT,
+  BottomActionsBar,
+  BottomButton,
+  BottomPrimaryButton,
+  CLICK_AND_HOLD_DELAY_MS,
+  CLICK_AND_HOLD_REPEAT_MS,
+} from '../src/components/BottomActionsBar';
+import {
+  CHESS_BUTTON_COLORS,
+  CHESS_BUTTON_SIZES,
+  CHESS_ICON_BUTTON_SIZES,
+  Chess3DButton,
+  ChessButton,
+  ChessIconButton,
+  normalizeButtonColor,
+  resolveButtonFontSpec,
+} from '../src/components/ChessButton';
+import {
   buildMoveEntriesFromSans,
+  ClickAndHoldButton,
   HorizontalMovesRow,
   MoveStripCenterMath,
 } from '../src/components/HorizontalMovesRow';
 import { BotCatalog, PUZZLES } from '../src/data/BotAndPuzzleData';
 import { PlayScreen } from '../src/screens/PlayScreen';
-import { Chess3DButton } from '../src/components/ChessButton';
+import { ChessFonts, PaletteDarkTokens } from '../src/theme/ChessTheme';
 import { BOARD_THEMES } from '../src/types/chess';
 import { searchBestMove, classifyMove } from '../src/engine/ChessAi';
 import {
@@ -410,6 +429,274 @@ describe('PlayScreen Rules of Hooks consistency', () => {
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
+    });
+  });
+});
+
+describe('com.chess exact button & bottom bar parity', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('defines exact DARK_MODE ButtonColor tokens, sizes, and X_LARGE display typography', () => {
+    expect(Object.keys(CHESS_BUTTON_COLORS)).toEqual([
+      'PRIMARY',
+      'SECONDARY',
+      'DANGER',
+      'PREMIUM',
+      'DANGER_SECONDARY',
+      'GHOST',
+      'GHOST_LINK',
+      'STREAMING',
+    ]);
+
+    expect(CHESS_BUTTON_COLORS.PRIMARY.bgStops).toEqual([
+      { fraction: 0, color: '#81B64C' },
+      { fraction: 1, color: '#5D9948' },
+    ]);
+    expect(CHESS_BUTTON_COLORS.PRIMARY.textPressed).toBe('#F6FFE3');
+    expect(CHESS_BUTTON_COLORS.DANGER.usesLargeXLargeDisplayFont).toBe(true);
+    expect(CHESS_BUTTON_COLORS.DANGER_SECONDARY.usesLargeXLargeDisplayFont).toBe(false);
+    expect(CHESS_BUTTON_COLORS.SECONDARY.bottomInnerShadow).toBeNull();
+    expect(CHESS_BUTTON_COLORS.SECONDARY.bottomInnerShadowPressed?.crisp).toBe(
+      PaletteDarkTokens.bgSubtle,
+    );
+    expect(normalizeButtonColor('GOLD')).toBe('PREMIUM');
+
+    expect(CHESS_BUTTON_SIZES.XX_LARGE).toEqual({
+      height: 64,
+      radius: 10,
+      iconSize: 32,
+      horizontalPadding: 16,
+    });
+    expect(CHESS_BUTTON_SIZES.X_LARGE.height).toBe(56);
+    expect(CHESS_BUTTON_SIZES.LARGE.height).toBe(48);
+    expect(CHESS_BUTTON_SIZES.MEDIUM.height).toBe(40);
+    expect(CHESS_BUTTON_SIZES.SMALL.height).toBe(32);
+
+    expect(CHESS_ICON_BUTTON_SIZES.X_LARGE.size).toBe(56);
+    expect(CHESS_ICON_BUTTON_SIZES.LARGE.horizontalPadding).toBe(12);
+    expect(CHESS_ICON_BUTTON_SIZES.MEDIUM.horizontalPadding).toBe(10);
+    expect(CHESS_ICON_BUTTON_SIZES.SMALL.horizontalPadding).toBe(8);
+    expect(CHESS_ICON_BUTTON_SIZES.X_SMALL).toEqual({
+      size: 24,
+      radius: 5,
+      iconSize: 16,
+      horizontalPadding: 4,
+      mappedButtonSize: 'SMALL',
+    });
+
+    expect(resolveButtonFontSpec('X_LARGE', 'PRIMARY')).toEqual({
+      fontSize: 22,
+      lineHeight: 28,
+      fontFamily: ChessFonts.extrabold,
+    });
+    expect(resolveButtonFontSpec('X_LARGE', 'SECONDARY')).toEqual({
+      fontSize: 17,
+      lineHeight: 20,
+      fontFamily: ChessFonts.extrabold,
+    });
+    expect(resolveButtonFontSpec('LARGE', 'PRIMARY')).toEqual({
+      fontSize: 17,
+      lineHeight: 20,
+      fontFamily: ChessFonts.bold,
+    });
+    expect(resolveButtonFontSpec('MEDIUM', 'SECONDARY')).toEqual({
+      fontSize: 14,
+      lineHeight: 20,
+      fontFamily: ChessFonts.bold,
+    });
+  });
+
+  const findButtonNode = (
+    root: ReactTestRenderer.ReactTestInstance,
+    label?: string,
+  ) =>
+    root.find(
+      (n) =>
+        n.props?.accessibilityRole === 'button' &&
+        typeof n.props?.onPressIn === 'function' &&
+        (label == null || n.props?.accessibilityLabel === label),
+    );
+
+  it('renders ChessButton disabled 0.5 alpha, loading spinner, and press bevel state switching', async () => {
+    const onPress = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(
+        React.createElement(ChessButton, {
+          text: 'Play Now',
+          color: 'PRIMARY',
+          size: 'X_LARGE',
+          onPress,
+        }),
+      );
+    });
+
+    const pressable = findButtonNode(tree.root, 'Play Now');
+    expect(StyleSheet.flatten(pressable.props.style).opacity).toBe(1);
+    expect(StyleSheet.flatten(pressable.props.style).height).toBe(56);
+
+    // Press in switches bottom stop to #45753C and hides top bevel highlight
+    await ReactTestRenderer.act(async () => {
+      pressable.props.onPressIn();
+    });
+    let stops = tree.root.findAll((n) => typeof n.props?.stopColor === 'string');
+    expect(stops.some((s) => s.props.stopColor === '#45753C')).toBe(true);
+    expect(stops.some((s) => s.props.stopColor === 'rgba(178,224,104,0.5)')).toBe(false);
+
+    // Release restores unpressed top bevel
+    await ReactTestRenderer.act(async () => {
+      pressable.props.onPressOut();
+    });
+    stops = tree.root.findAll((n) => typeof n.props?.stopColor === 'string');
+    expect(stops.some((s) => s.props.stopColor === 'rgba(178,224,104,0.5)')).toBe(true);
+
+    // Disabled renders alpha 0.5 and no bevel rects
+    await ReactTestRenderer.act(async () => {
+      tree.update(
+        React.createElement(ChessButton, {
+          text: 'Play Now',
+          color: 'PRIMARY',
+          enabled: false,
+          onPress,
+        }),
+      );
+    });
+    expect(StyleSheet.flatten(findButtonNode(tree.root, 'Play Now').props.style).opacity).toBe(0.5);
+
+    // Loading replaces content with ActivityIndicator(size=24)
+    await ReactTestRenderer.act(async () => {
+      tree.update(
+        React.createElement(ChessButton, {
+          text: 'Play Now',
+          color: 'PRIMARY',
+          loading: true,
+          onPress,
+        }),
+      );
+    });
+    const spinner = tree.root.findByType(ActivityIndicator);
+    expect(spinner.props.size).toBe(24);
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
+  });
+
+  it('renders ChessIconButton with exact square c0 dimensions', async () => {
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(
+        React.createElement(ChessIconButton, {
+          icon: 'glyph_board_rotate',
+          size: 'X_SMALL',
+          color: 'SECONDARY',
+          accessibilityLabel: 'Flip',
+          onPress: jest.fn(),
+        }),
+      );
+    });
+    const flatStyle = StyleSheet.flatten(findButtonNode(tree.root, 'Flip').props.style);
+    expect(flatStyle.width).toBe(24);
+    expect(flatStyle.height).toBe(24);
+    expect(flatStyle.borderRadius).toBe(5);
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
+  });
+
+  it('drives BottomActionsBar, BottomButton selection alpha, and 400ms/100ms ClickAndHold repeat', async () => {
+    jest.useFakeTimers();
+    const onStep = jest.fn();
+    const onHoldChanged = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(
+        React.createElement(
+          BottomActionsBar,
+          null,
+          React.createElement(BottomButton, {
+            label: 'Back',
+            icon: 'glyph_arrow_chevron_left',
+            enabled: true,
+            onPress: onStep,
+            onHoldChanged,
+          }),
+          React.createElement(BottomButton, {
+            label: 'Hint',
+            icon: 'glyph_device_bulb_glow',
+            enabled: false,
+            selected: true,
+            onPress: jest.fn(),
+          }),
+          React.createElement(BottomButton, {
+            label: 'Disabled',
+            enabled: false,
+            selected: false,
+            onPress: jest.fn(),
+          }),
+          React.createElement(BottomPrimaryButton, {
+            text: 'Next',
+            onPress: jest.fn(),
+          }),
+          React.createElement(ClickAndHoldButton, {
+            iconName: 'glyph_arrow_chevron_right',
+            enabled: false,
+            onStep: jest.fn(),
+          }),
+        ),
+      );
+    });
+
+    const backBtn = findButtonNode(tree.root, 'Back');
+    const hintBtn = findButtonNode(tree.root, 'Hint');
+    const disabledBtn = findButtonNode(tree.root, 'Disabled');
+    expect(StyleSheet.flatten(hintBtn.props.style).opacity).toBe(1);
+    expect(StyleSheet.flatten(disabledBtn.props.style).opacity).toBe(0.5);
+    expect(BOTTOM_ACTIONS_BAR_HEIGHT).toBe(56);
+
+    // Immediate step on pressIn
+    await ReactTestRenderer.act(async () => {
+      backBtn.props.onPressIn();
+    });
+    expect(onStep).toHaveBeenCalledTimes(1);
+    expect(onHoldChanged).not.toHaveBeenCalled();
+
+    // Still before 400ms delay -> no hold yet
+    await ReactTestRenderer.act(async () => {
+      jest.advanceTimersByTime(CLICK_AND_HOLD_DELAY_MS - 1);
+    });
+    expect(onStep).toHaveBeenCalledTimes(1);
+    expect(onHoldChanged).not.toHaveBeenCalled();
+
+    // At 400ms -> fast-moving engages + repeats every 100ms
+    await ReactTestRenderer.act(async () => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(onHoldChanged).toHaveBeenCalledWith(true);
+
+    await ReactTestRenderer.act(async () => {
+      jest.advanceTimersByTime(CLICK_AND_HOLD_REPEAT_MS * 3);
+    });
+    expect(onStep).toHaveBeenCalledTimes(4);
+
+    // Releasing stops repeat interval and resets fast-moving
+    await ReactTestRenderer.act(async () => {
+      backBtn.props.onPressOut();
+    });
+    expect(onHoldChanged).toHaveBeenLastCalledWith(false);
+
+    await ReactTestRenderer.act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+    expect(onStep).toHaveBeenCalledTimes(4);
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
     });
   });
 });

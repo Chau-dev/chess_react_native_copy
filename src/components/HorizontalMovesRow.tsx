@@ -11,8 +11,12 @@ import {
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { SvgDrawableName } from '../assets/svgDrawables';
-import { ChessColors, ChessFonts, classificationSvgName } from '../theme/ChessTheme';
+import { ChessColors, ChessFonts, PaletteDarkTokens, classificationSvgName } from '../theme/ChessTheme';
 import { MoveQuality, MoveRecord, Side } from '../types/chess';
+import {
+  BOTTOM_ACTION_RIPPLE_RADIUS,
+  useClickAndHold,
+} from './BottomActionsBar';
 import { SvgDrawable } from './SvgDrawable';
 
 export type HorizontalMoveItem =
@@ -175,63 +179,51 @@ interface ClickAndHoldButtonProps {
   tintColor?: string;
 }
 
+/**
+ * Exact translation of com.chess.palette.components.moves.e chevron step control
+ * using ClickAndHoldModifierKt (24dp icon inside 12dp horizontal padding -> 48x48dp hit target,
+ * transparent bg with circular press halo, 0.5 disabled opacity, 400ms OS hold delay + 100ms repeat).
+ */
 export const ClickAndHoldButton: React.FC<ClickAndHoldButtonProps> = ({
   iconName,
   enabled,
   onStep,
   onHoldChanged,
-  size = 20,
-  tintColor = '#FFFFFF',
+  size = 24,
+  tintColor = PaletteDarkTokens.iconDefault,
 }) => {
-  const holdDelayTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const repeatTimer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const isHoldingRef = useRef(false);
-
-  const onStepRef = useRef(onStep);
-  const onHoldChangedRef = useRef(onHoldChanged);
-  onStepRef.current = onStep;
-  onHoldChangedRef.current = onHoldChanged;
-
-  const stopHold = useCallback(() => {
-    if (holdDelayTimer.current) {
-      clearTimeout(holdDelayTimer.current);
-      holdDelayTimer.current = null;
-    }
-    if (repeatTimer.current) {
-      clearInterval(repeatTimer.current);
-      repeatTimer.current = null;
-    }
-    if (isHoldingRef.current) {
-      isHoldingRef.current = false;
-      onHoldChangedRef.current?.(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!enabled) stopHold();
-  }, [enabled, stopHold]);
-
-  useEffect(() => stopHold, [stopHold]);
-
-  const handlePressIn = () => {
-    if (!enabled) return;
-    stopHold();
-    onStepRef.current();
-    holdDelayTimer.current = setTimeout(() => {
-      isHoldingRef.current = true;
-      onHoldChangedRef.current?.(true);
-      repeatTimer.current = setInterval(() => {
-        onStepRef.current();
-      }, 100);
-    }, 450);
-  };
+  const [pressed, setPressed] = useState(false);
+  const { handlePressIn, handlePressOut } = useClickAndHold({
+    enabled,
+    onStep,
+    onHoldChanged,
+  });
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !enabled }}
       disabled={!enabled}
-      onPressIn={handlePressIn}
-      onPressOut={stopHold}
-      style={[styles.holdBtn, { opacity: enabled ? 1 : 0.35 }]}>
+      android_ripple={
+        enabled
+          ? {
+              color: 'rgba(255,255,255,0.14)',
+              borderless: true,
+              radius: BOTTOM_ACTION_RIPPLE_RADIUS,
+            }
+          : undefined
+      }
+      onPressIn={() => {
+        if (!enabled) return;
+        setPressed(true);
+        handlePressIn();
+      }}
+      onPressOut={() => {
+        setPressed(false);
+        handlePressOut();
+      }}
+      style={[styles.holdBtn, { opacity: enabled ? 1 : 0.5 }]}>
+      {pressed && enabled && <View pointerEvents="none" style={styles.holdHalo} />}
       <SvgDrawable name={iconName} width={size} tintColor={tintColor} />
     </Pressable>
   );
@@ -243,6 +235,7 @@ interface HorizontalMovesRowProps {
   startTurn?: Side;
   startFullMoveNumber?: number;
   enabled?: boolean;
+  showNavigationButtons?: boolean;
   onSelectPly: (ply: number) => void;
   onFastMovingChanged?: (fastMoving: boolean) => void;
 }
@@ -343,6 +336,7 @@ export const HorizontalMovesRow: React.FC<HorizontalMovesRowProps> = ({
   startTurn = 'WHITE',
   startFullMoveNumber = 1,
   enabled = true,
+  showNavigationButtons = false,
   onSelectPly,
   onFastMovingChanged,
 }) => {
@@ -693,11 +687,15 @@ export const HorizontalMovesRow: React.FC<HorizontalMovesRowProps> = ({
 
   const sidePadding = Math.max(20, (viewportWidth - MIN_CHIP_WIDTH) / 2);
 
-  return (
+  const stripContent = (
     <View
       onLayout={handleViewportLayout}
       pointerEvents={enabled ? 'auto' : 'none'}
-      style={[styles.container, { opacity: enabled ? 1 : 0.3 }]}>
+      style={[
+        styles.container,
+        showNavigationButtons ? styles.stripFlex : null,
+        { opacity: enabled ? 1 : 0.3 },
+      ]}>
       <ScrollView
         ref={scrollRef}
         horizontal
@@ -741,6 +739,28 @@ export const HorizontalMovesRow: React.FC<HorizontalMovesRowProps> = ({
       </ScrollView>
 
       <FadeEdges />
+    </View>
+  );
+
+  if (!showNavigationButtons) {
+    return stripContent;
+  }
+
+  return (
+    <View style={styles.rowWithNav}>
+      <ClickAndHoldButton
+        iconName="glyph_arrow_chevron_left"
+        enabled={enabled && currentPly > 0}
+        onStep={() => onSelectPlyRef.current(Math.max(0, currentPlyRef.current - 1))}
+        onHoldChanged={onFastMovingChanged}
+      />
+      {stripContent}
+      <ClickAndHoldButton
+        iconName="glyph_arrow_chevron_right"
+        enabled={enabled && currentPly < moves.length}
+        onStep={() => onSelectPlyRef.current(Math.min(moves.length, currentPlyRef.current + 1))}
+        onHoldChanged={onFastMovingChanged}
+      />
     </View>
   );
 };
@@ -811,12 +831,28 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 20,
   },
+  rowWithNav: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 48,
+  },
+  stripFlex: {
+    flex: 1,
+    height: 48,
+  },
   holdBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: ChessColors.BgElevated,
+    height: 48,
+    minWidth: 48,
+    paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'relative',
+  },
+  holdHalo: {
+    position: 'absolute',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.12)',
   },
 });

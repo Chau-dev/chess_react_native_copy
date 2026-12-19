@@ -8,7 +8,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { ChessAudioBridge, ChessSfxName } from '../audio/nativeBridge';
-import { Chess3DButton } from '../components/ChessButton';
+import { BottomActionsBar, BottomButton, BottomPrimaryButton } from '../components/BottomActionsBar';
+import { ChessButton } from '../components/ChessButton';
 import { ChessBoard } from '../components/ChessBoard';
 import { LottieEffectOverlay } from '../components/LottieOverlay';
 import { SvgDrawable } from '../components/SvgDrawable';
@@ -258,62 +259,51 @@ export const PuzzleScreen: React.FC<PuzzleScreenProps> = ({
       </View>
 
       {/* Action Buttons */}
-      <View style={styles.btnRow}>
-        {mode === 'RUSH' ? (
-          <Chess3DButton
+      {mode === 'RUSH' ? (
+        <View style={styles.btnRow}>
+          <ChessButton
             text={rushActive ? 'Restart Rush' : 'Start 3m Rush'}
-            iconName="color_puzzle_rush"
-            tone="GOLD"
-            height={44}
-            fontSize={14}
+            leadingIcon="color_puzzle_rush"
+            tintLeadingIcon={false}
+            color={rushActive ? 'SECONDARY' : 'PRIMARY'}
+            size="X_LARGE"
             onPress={startRush}
             style={{ flex: 1 }}
           />
-        ) : (
-          <>
-            <Chess3DButton
-              text="Hint"
-              iconName="color_puzzle_hint"
-              tone="SECONDARY"
-              height={44}
-              fontSize={14}
-              enabled={!solved}
-              onPress={() => {
-                onPlaySfx('CLICK');
-                const expected = activePuzzle.solutionUci[stepIdx];
-                const mv = expected ? findMoveFromUci(boardState, expected) : null;
-                if (mv) setHintMove(mv);
-              }}
-              style={{ flex: 0.7 }}
-            />
-            <Chess3DButton
-              text="Retry"
-              iconName="glyph_rectangle_fill_retry"
-              tintIcon
-              tone="SECONDARY"
-              height={44}
-              fontSize={14}
-              onPress={() => {
-                onPlaySfx('CLICK');
-                loadPuzzleState();
-              }}
-              style={{ flex: 0.65 }}
-            />
-            <Chess3DButton
-              text="Next Puzzle"
-              tone="PRIMARY"
-              height={44}
-              fontSize={14}
-              onPress={() => {
-                onPlaySfx('CLICK');
-                setMode('RATED');
-                setPuzzleIdx((idx) => idx + 1);
-              }}
-              style={{ flex: 1 }}
-            />
-          </>
-        )}
-      </View>
+        </View>
+      ) : (
+        <BottomActionsBar style={styles.bottomBar}>
+          <BottomButton
+            label="Hint"
+            icon="glyph_device_bulb_glow"
+            selected={hintMove != null}
+            enabled={!solved}
+            onPress={() => {
+              onPlaySfx('CLICK');
+              const expected = activePuzzle.solutionUci[stepIdx];
+              const mv = expected ? findMoveFromUci(boardState, expected) : null;
+              if (mv) setHintMove(mv);
+            }}
+          />
+          <BottomButton
+            label="Retry"
+            icon="glyph_rectangle_fill_retry"
+            onPress={() => {
+              onPlaySfx('CLICK');
+              loadPuzzleState();
+            }}
+          />
+          <BottomPrimaryButton
+            text="Next Puzzle"
+            color="PRIMARY"
+            onPress={() => {
+              onPlaySfx('CLICK');
+              setMode('RATED');
+              setPuzzleIdx((idx) => idx + 1);
+            }}
+          />
+        </BottomActionsBar>
+      )}
     </ScrollView>
   );
 };
@@ -429,5 +419,11 @@ const styles = StyleSheet.create({
   btnRow: {
     flexDirection: 'row',
     gap: 8,
+  },
+  bottomBar: {
+    backgroundColor: ChessColors.BgOpaque,
+    borderRadius: 10,
+    paddingHorizontal: 4,
+    gap: 6,
   },
 });
